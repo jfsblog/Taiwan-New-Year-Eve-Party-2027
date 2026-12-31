@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2027 全台跨年直播遙控器</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&family=JetBrains+Mono:wght@500;600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- 精簡單列頂部導覽 -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">27</span>
+        <div class="brand-text">
+          <h1>跨年直播遙控器</h1>
+          <span class="brand-meta">2026.12.31 — 2027.01.01</span>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <div class="clock-strip">
+          <div class="clock-item clock-now">
+            <span class="micro-label">現在時間</span>
+            <span class="mono-val" id="nowClock">--:--:--</span>
+          </div>
+          <div class="clock-divider" aria-hidden="true"></div>
+          <div class="clock-item">
+            <span class="micro-label" id="countdownLabel">跨年倒數</span>
+            <span class="mono-val accent-gold" id="countdownValue">--:--:--</span>
+          </div>
+        </div>
+
+        <a class="btn-wall-link" href="wall.html">YT 電視牆</a>
+        <button type="button" class="btn-timetable" id="btnOpenTimetable">
+          全部時間表
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 主體工作區：桌機左右雙欄 / 手機影片優先＋分頁切換 -->
+  <main class="workspace" id="workspace">
+    <!-- 左欄（手機頂部）：影片播放器＋精簡狀態列 -->
+    <section class="stage-column" aria-label="直播觀看區">
+      <div class="stage-card">
+        <!-- 16:9 直播視窗（手機版直接置頂，零干擾） -->
+        <div class="player-viewport" id="playerViewport">
+          <!-- iframe 或平面資訊台 -->
+        </div>
+
+        <!-- 當前頻道標題＋上下轉台 -->
+        <div class="stage-header" id="stageHeader">
+          <!-- JS 動態渲染 -->
+        </div>
+
+        <!-- 正在演出 & 下一位（精簡雙欄/雙列） -->
+        <div class="performer-banner" id="performerBanner">
+          <!-- JS 動態渲染 -->
+        </div>
+
+        <!-- 單列橫向滑動直播來源（不換行撐高畫面） -->
+        <div class="sources-bar" id="sourcesBar">
+          <!-- JS 動態渲染 -->
+        </div>
+
+        <!-- 收合式進階工具（自訂連結／同步視窗，平時不佔版面） -->
+        <details class="stage-advanced">
+          <summary class="stage-advanced-summary">
+            <span>自訂直播連結與播放設定</span>
+            <span class="summary-chevron">▾</span>
+          </summary>
+          <div class="stage-footer-bar">
+            <div class="embed-form">
+              <input
+                type="text"
+                id="customEmbedInput"
+                placeholder="貼上 YouTube 直播網址（watch?v= / live/）或 FB 直播影片網址"
+              />
+              <button type="button" class="btn-solid" id="btnApplyEmbed">套用</button>
+              <button type="button" class="btn-ghost hidden" id="btnClearEmbed">清除</button>
+            </div>
+            <label class="check-option" title="切換無法內嵌的外部平台時，自動在同一個外開小視窗切換頁面">
+              <input type="checkbox" id="chkSyncPopup" />
+              <span>同步小視窗轉台（適用 FB / Hami / LINE）</span>
+            </label>
+          </div>
+        </details>
+      </div>
+
+      <!-- 手機版專用分頁切換：遙控器 / 本場詳情 -->
+      <div class="mobile-view-tabs" role="tablist" aria-label="手機版檢視切換">
+        <button type="button" class="mobile-tab active" data-mobile-tab="remote">
+          頻道遙控器
+        </button>
+        <button type="button" class="mobile-tab" data-mobile-tab="detail">
+          本場時間表與資訊
+        </button>
+      </div>
+
+      <!-- 本場完整節目表與活動資訊 -->
+      <section class="detail-card" id="detailPanel" aria-label="本場活動詳情與時間表">
+        <!-- JS 動態渲染 -->
+      </section>
+    </section>
+
+    <!-- 右欄（手機分頁預設顯示）：頻道遙控器 -->
+    <aside class="remote-column" id="remoteColumn" aria-label="跨年遙控器">
+      <div class="remote-panel">
+        <div class="remote-header">
+          <div class="remote-title-row">
+            <h2>頻道遙控器</h2>
+            <span class="live-counter" id="remoteStats">0 場演出中</span>
+          </div>
+
+          <!-- 搜尋列 -->
+          <div class="search-field">
+            <input
+              type="search"
+              id="searchInput"
+              placeholder="搜尋歌手、縣市或活動..."
+              autocomplete="off"
+            />
+            <button type="button" class="search-clear hidden" id="btnClearSearch" aria-label="清除搜尋">✕</button>
+          </div>
+
+          <!-- 分類頁籤 -->
+          <div class="filter-tabs" role="tablist">
+            <button type="button" class="filter-tab active" data-filter="live_stream">
+              有直播 <span class="tab-num" id="countStream">0</span>
+            </button>
+            <button type="button" class="filter-tab" data-filter="all">
+              全部 <span class="tab-num" id="countAll">0</span>
+            </button>
+            <button type="button" class="filter-tab" data-filter="firework">
+              煙火 <span class="tab-num" id="countFirework">0</span>
+            </button>
+            <button type="button" class="filter-tab" data-filter="favorites">
+              收藏 <span class="tab-num" id="countFav">0</span>
+            </button>
+          </div>
+
+          <!-- 單列橫向滑動區域篩選 -->
+          <div class="region-row">
+            <button type="button" class="region-btn active" data-region="全部">全部</button>
+            <button type="button" class="region-btn" data-region="北部">北部</button>
+            <button type="button" class="region-btn" data-region="中部">中部</button>
+            <button type="button" class="region-btn" data-region="南部">南部</button>
+            <button type="button" class="region-btn" data-region="東部">東部</button>
+            <button type="button" class="region-btn" data-region="離島">離島</button>
+          </div>
+        </div>
+
+        <!-- 頻道按鈕列表 -->
+        <div class="channel-list" id="channelList" role="listbox" aria-label="頻道列表">
+          <!-- JS 動態渲染 -->
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- 全部時間表彈出視窗 -->
+  <div class="modal-backdrop hidden" id="timetableModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <div>
+          <h2 id="modalTitle">2027 全台跨年完整時間表</h2>
+          <p class="modal-sub">點擊任一節目可直接轉台</p>
+        </div>
+        <button type="button" class="modal-close" id="btnCloseTimetable" aria-label="關閉視窗">✕</button>
+      </div>
+
+      <div class="modal-toolbar">
+        <div class="segmented-ctrl" role="tablist">
+          <button type="button" class="seg-btn active" data-tt-view="chrono">依時間軸</button>
+          <button type="button" class="seg-btn" data-tt-view="by_event">依各縣市</button>
+        </div>
+
+        <div class="modal-filters">
+          <input
+            type="search"
+            id="ttSearchInput"
+            placeholder="篩選歌手、縣市或煙火..."
+            autocomplete="off"
+          />
+          <label class="check-option">
+            <input type="checkbox" id="ttOnlyStream" checked />
+            <span>只看有直播</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="modal-body" id="timetableBody">
+        <!-- JS 動態渲染 -->
+      </div>
+    </div>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

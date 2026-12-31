@@ -1,0 +1,717 @@
+:root {
+  --bg: #0b0b0c;
+  --surface: #141416;
+  --surface-sub: #1b1b1e;
+  --ink: #f2f2ee;
+  --ink-secondary: #a8a8a2;
+  --ink-muted: #6e6e68;
+  --border: #28282c;
+  --border-hover: #3e3e44;
+  --gold: #d4af5a;
+  --gold-bright: #e5c678;
+  --gold-dim: #9a7d3a;
+  --gold-bg: rgba(212, 175, 90, 0.12);
+  --accent-red: #e03e36;
+  --topbar-h: 46px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: 'Noto Sans TC', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  line-height: 1.35;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+
+body.has-zoom {
+  overflow: hidden;
+}
+
+.hidden {
+  display: none !important;
+}
+
+button,
+input {
+  font-family: inherit;
+}
+
+/* ================================
+   精簡單列頂部列
+   ================================ */
+.topbar {
+  height: var(--topbar-h);
+  background: #0f0f11;
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  z-index: 40;
+}
+
+.topbar-inner {
+  height: 100%;
+  padding: 0 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+
+.brand-mark {
+  width: 26px;
+  height: 26px;
+  background: var(--gold);
+  color: #0b0b0c;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.8rem;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+  border-radius: 3px;
+  flex-shrink: 0;
+}
+
+.brand h1 {
+  margin: 0;
+  font-size: 0.92rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+}
+
+.brand-meta {
+  font-size: 0.72rem;
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+
+.topbar-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.audio-status {
+  font-size: 0.74rem;
+  color: var(--ink-muted);
+  margin-right: 4px;
+}
+
+.audio-status strong {
+  color: var(--gold);
+}
+
+.btn-outline {
+  border: 1px solid var(--border-hover);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 0.74rem;
+  font-weight: 700;
+  padding: 5px 10px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.btn-outline:hover {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+
+.btn-gold {
+  border: 1px solid var(--gold);
+  background: var(--gold);
+  color: #0b0b0c;
+  font-size: 0.74rem;
+  font-weight: 800;
+  padding: 5px 11px;
+  border-radius: 4px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.btn-gold:hover {
+  background: transparent;
+  color: var(--gold-bright);
+}
+
+/* 手機專用按鈕與區域列（桌機隱藏，維持純粹 5×3 全螢幕） */
+.mobile-cols-btn,
+.mobile-filter-bar {
+  display: none;
+}
+
+.file-banner {
+  padding: 7px 14px;
+  background: var(--gold-bg);
+  border-bottom: 1px solid var(--gold-dim);
+  color: var(--gold-bright);
+  font-size: 0.78rem;
+  text-align: center;
+}
+
+/* ================================
+   一頁 15 格（5 欄 × 3 列）全螢幕電視牆
+   ================================ */
+.wall-stage {
+  height: calc(100vh - var(--topbar-h));
+  padding: 8px;
+  overflow: hidden;
+}
+
+.wall-grid-5x3 {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-rows: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+/* 單格卡片 */
+.tile {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  transition: border-color 0.14s ease;
+}
+
+.tile:hover {
+  border-color: var(--border-hover);
+}
+
+.tile.is-unmuted {
+  border: 1.5px solid var(--gold);
+}
+
+.tile-video {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  background: #050506;
+}
+
+.tile-video iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: none;
+}
+
+/* 格底精簡資訊列 */
+.tile-bar {
+  flex-shrink: 0;
+  padding: 6px 8px;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.tile-row-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+  min-width: 0;
+}
+
+.tile-id-wrap {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  flex: 1;
+}
+
+.tile-city {
+  font-size: 0.64rem;
+  font-weight: 800;
+  padding: 1px 4px;
+  background: var(--gold);
+  color: #0b0b0c;
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+
+.tile-title {
+  margin: 0;
+  font-size: 0.74rem;
+  font-weight: 800;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tile-actions {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  flex-shrink: 0;
+}
+
+.tile-btn {
+  border: 1px solid var(--border-hover);
+  background: var(--surface-sub);
+  color: var(--ink-secondary);
+  font-size: 0.64rem;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 3px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.tile-btn:hover {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+
+.tile-btn.sound-on {
+  background: var(--gold);
+  border-color: var(--gold);
+  color: #0b0b0c;
+}
+
+.tile-row-perf {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  min-width: 0;
+}
+
+.tile-now {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  flex: 1;
+}
+
+.state-tag {
+  font-size: 0.6rem;
+  font-weight: 800;
+  padding: 0 4px;
+  border-radius: 2px;
+  border: 1px solid var(--border-hover);
+  color: var(--gold);
+  background: var(--surface-sub);
+  flex-shrink: 0;
+}
+
+.state-tag.live {
+  background: var(--accent-red);
+  border-color: var(--accent-red);
+  color: #fff;
+}
+
+.state-tag.firework {
+  background: var(--gold);
+  border-color: var(--gold);
+  color: #0b0b0c;
+}
+
+.now-artist {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.now-time {
+  font-family: 'JetBrains Mono', monospace;
+  font-variant-numeric: tabular-nums;
+  font-size: 0.66rem;
+  font-weight: 700;
+  color: var(--gold);
+  flex-shrink: 0;
+}
+
+/* 只有放大狀態才顯示的「即將演出」＋「上下切換」列 */
+.zoom-extra {
+  display: none;
+}
+
+/* ================================
+   指定放大模式（就地 CSS 提升，零重載不中斷直播！）
+   ================================ */
+.zoom-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  background: rgba(0, 0, 0, 0.86);
+}
+
+/* 放大時將背景其他格移出可視區（不重載 iframe，同時徹底杜絕 OOPIF 穿透遮蓋） */
+.wall-grid-5x3.has-zoom .tile:not(.is-zoomed),
+.wall-grid-5x3.has-zoom .tile-slot15 {
+  visibility: hidden;
+  pointer-events: none;
+  transform: translate3d(-200vw, 0, 0);
+}
+
+.tile.is-zoomed {
+  position: fixed;
+  inset: calc(var(--topbar-h) + 16px) 28px 24px;
+  z-index: 90;
+  isolation: isolate;
+  border: 2px solid var(--gold);
+  border-radius: 6px;
+}
+
+.tile.is-zoomed .tile-bar {
+  padding: 12px 18px;
+  gap: 8px;
+}
+
+.tile.is-zoomed .tile-city {
+  font-size: 0.78rem;
+  padding: 2px 8px;
+}
+
+.tile.is-zoomed .tile-title {
+  font-size: 1.08rem;
+}
+
+.tile.is-zoomed .tile-btn {
+  font-size: 0.8rem;
+  padding: 5px 12px;
+}
+
+.tile.is-zoomed .state-tag {
+  font-size: 0.72rem;
+  padding: 2px 6px;
+}
+
+.tile.is-zoomed .now-artist {
+  font-size: 1.02rem;
+}
+
+.tile.is-zoomed .now-time {
+  font-size: 0.86rem;
+}
+
+.tile.is-zoomed .zoom-extra {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+  font-size: 0.84rem;
+  color: var(--ink-secondary);
+}
+
+.zoom-nav {
+  display: flex;
+  gap: 6px;
+}
+
+/* ================================
+   第 15 格：跨年倒數＋自訂第 15 台控制格
+   ================================ */
+.tile-slot15 {
+  background: #111113;
+  border: 1px solid var(--gold-dim);
+  border-radius: 5px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-width: 0;
+  min-height: 0;
+}
+
+.slot15-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--gold);
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 6px;
+}
+
+.slot15-center {
+  text-align: center;
+  margin: auto 0;
+}
+
+.slot15-clock-label {
+  font-size: 0.68rem;
+  color: var(--ink-muted);
+  letter-spacing: 0.08em;
+}
+
+.slot15-countdown {
+  font-family: 'JetBrains Mono', monospace;
+  font-variant-numeric: tabular-nums;
+  font-size: clamp(1.25rem, 1.9vw, 1.85rem);
+  font-weight: 800;
+  color: var(--gold);
+  letter-spacing: 0.03em;
+  margin: 2px 0;
+}
+
+.slot15-now {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.74rem;
+  color: var(--ink-secondary);
+}
+
+.slot15-form {
+  display: flex;
+  gap: 4px;
+  border-top: 1px solid var(--border);
+  padding-top: 8px;
+}
+
+.slot15-form input {
+  flex: 1;
+  min-width: 0;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 0.7rem;
+  padding: 5px 7px;
+  border-radius: 3px;
+  outline: none;
+}
+
+.slot15-form input:focus {
+  border-color: var(--gold);
+}
+
+.slot15-form button {
+  border: 1px solid var(--gold);
+  background: var(--gold);
+  color: #0b0b0c;
+  font-size: 0.68rem;
+  font-weight: 800;
+  padding: 4px 8px;
+  border-radius: 3px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+/* ================================
+   中小螢幕響應式（平板 3 欄 / 手機預設 2 欄袖珍電視牆＋可切 1 欄）
+   ================================ */
+@media (max-width: 1180px) {
+  .topbar {
+    height: auto;
+  }
+
+  .topbar-inner {
+    height: 46px;
+  }
+
+  .mobile-filter-bar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-top: 1px solid var(--border);
+    background: var(--bg);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .mobile-filter-bar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .m-region-btn {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--ink-secondary);
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 3px;
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .m-region-btn.active {
+    background: var(--gold);
+    border-color: var(--gold);
+    color: #0b0b0c;
+  }
+
+  .wall-stage {
+    height: auto;
+    overflow: visible;
+    padding: 8px 10px 28px;
+  }
+
+  .wall-grid-5x3 {
+    height: auto;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: auto;
+  }
+
+  .tile-video {
+    aspect-ratio: 16 / 9;
+    flex: none;
+  }
+
+  /* 中小螢幕把第 15 格倒數條移至最上方，避免被埋在最底端 */
+  .tile-slot15 {
+    order: -1;
+    grid-column: 1 / -1;
+    min-height: auto;
+    padding: 10px 12px;
+    gap: 8px;
+  }
+
+  .slot15-center {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+    text-align: left;
+  }
+
+  .slot15-countdown {
+    font-size: 1.25rem;
+    margin: 0;
+  }
+
+  /* 中小螢幕放大置中劇院卡片（不留下方大片空白） */
+  .tile.is-zoomed {
+    top: 50%;
+    left: 14px;
+    right: 14px;
+    bottom: auto;
+    transform: translateY(-50%);
+    max-height: calc(100vh - 28px);
+  }
+}
+
+@media (max-width: 720px) {
+  .brand-meta,
+  .audio-status {
+    display: none;
+  }
+
+  .topbar-inner {
+    padding: 0 10px;
+    gap: 8px;
+  }
+
+  .topbar-controls {
+    gap: 5px;
+  }
+
+  .btn-outline,
+  .btn-gold {
+    padding: 5px 8px;
+    font-size: 0.72rem;
+  }
+
+  .mobile-cols-btn {
+    display: inline-block;
+  }
+
+  /* 手機預設 2 欄袖珍電視牆（一眼看 6~8 台），可切換 1 欄 */
+  .wall-grid-5x3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .wall-grid-5x3.mobile-1col {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  /* 手機 2 欄時精簡底部資訊條，保留縣市＋名稱＋目前演出＋放大 */
+  .wall-grid-5x3:not(.mobile-1col) .tile:not(.is-zoomed) .tile-bar {
+    padding: 5px 6px;
+    gap: 3px;
+  }
+
+  .wall-grid-5x3:not(.mobile-1col) .tile:not(.is-zoomed) [data-toggle-sound] {
+    display: none;
+  }
+
+  .wall-grid-5x3:not(.mobile-1col) .tile:not(.is-zoomed) .now-time {
+    display: none;
+  }
+
+  .wall-grid-5x3:not(.mobile-1col) .tile:not(.is-zoomed) .tile-title {
+    font-size: 0.7rem;
+  }
+
+  .wall-grid-5x3:not(.mobile-1col) .tile:not(.is-zoomed) .now-artist {
+    font-size: 0.7rem;
+  }
+
+  .slot15-top,
+  .slot15-now {
+    display: none;
+  }
+
+  .tile.is-zoomed {
+    left: 8px;
+    right: 8px;
+  }
+
+  .tile.is-zoomed .tile-bar {
+    padding: 10px 12px;
+  }
+
+  .tile.is-zoomed .tile-title {
+    font-size: 0.94rem;
+  }
+
+  .tile.is-zoomed .now-artist {
+    font-size: 0.9rem;
+  }
+
+  .tile.is-zoomed .zoom-extra {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    font-size: 0.78rem;
+  }
+
+  .tile.is-zoomed .zoom-nav {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+}
