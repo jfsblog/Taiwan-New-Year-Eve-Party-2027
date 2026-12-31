@@ -3,34 +3,57 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>2027 全台跨年直播遙控器</title>
+  <title>2027 全台跨年直播遙控器｜漫步時光 strolltimes.com</title>
+  <meta name="description" content="漫步時光整理 2027 全台跨年晚會即時直播遙控器與演出時間表，一鍵切換各縣市跨年轉播，輕鬆掌握現正與即將演出卡司。" />
+  <meta property="og:title" content="2027 全台跨年直播遙控器｜漫步時光" />
+  <meta property="og:description" content="漫步時光 2027 全台跨年晚會即時直播遙控器、節目時間表與元旦升旗專題導覽。" />
+  <meta property="og:image" content="assets/new-years-eve-2027.jpg" />
+  <link rel="icon" href="assets/favicon.ico" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&family=JetBrains+Mono:wght@500;600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <!-- 精簡單列頂部導覽 -->
+  <!-- 漫步時光 灰黑主題頂部導覽列 -->
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand">
-        <span class="brand-mark" aria-hidden="true">27</span>
+        <a
+          class="brand-home"
+          href="https://strolltimes.com/"
+          target="_blank"
+          rel="noopener noreferrer"
+          title="回到 漫步時光 strolltimes.com"
+        >
+          <img class="brand-logo" src="assets/LOGO.png" alt="漫步時光 strolltimes" />
+        </a>
+        <span class="brand-divider" aria-hidden="true"></span>
         <div class="brand-text">
           <h1>跨年直播遙控器</h1>
-          <span class="brand-meta">2026.12.31 — 2027.01.01</span>
         </div>
       </div>
 
+      <nav class="topbar-nav" aria-label="漫步時光專題導覽">
+        <a
+          class="nav-ext-link"
+          href="https://strolltimes.com/events/festival/new-years-eve-2027/"
+          target="_blank"
+          rel="noopener noreferrer"
+        >跨年活動整理</a>
+        <a
+          class="nav-ext-link"
+          href="https://strolltimes.com/events/festival/new-year-flag-raising-2027/"
+          target="_blank"
+          rel="noopener noreferrer"
+        >元旦升旗典禮</a>
+      </nav>
+
       <div class="topbar-right">
         <div class="clock-strip">
-          <div class="clock-item clock-now">
-            <span class="micro-label">現在時間</span>
-            <span class="mono-val" id="nowClock">--:--:--</span>
-          </div>
-          <div class="clock-divider" aria-hidden="true"></div>
           <div class="clock-item">
             <span class="micro-label" id="countdownLabel">跨年倒數</span>
-            <span class="mono-val accent-gold" id="countdownValue">--:--:--</span>
+            <span class="mono-val accent-main" id="countdownValue">--:--:--</span>
           </div>
         </div>
 
@@ -67,10 +90,10 @@
           <!-- JS 動態渲染 -->
         </div>
 
-        <!-- 收合式進階工具（自訂連結／同步視窗，平時不佔版面） -->
+        <!-- 收合式進階工具 -->
         <details class="stage-advanced">
           <summary class="stage-advanced-summary">
-            <span>自訂直播連結與播放設定</span>
+            <span>自訂直播網址</span>
             <span class="summary-chevron">▾</span>
           </summary>
           <div class="stage-footer-bar">
@@ -78,14 +101,14 @@
               <input
                 type="text"
                 id="customEmbedInput"
-                placeholder="貼上 YouTube 直播網址（watch?v= / live/）或 FB 直播影片網址"
+                placeholder="貼上 YouTube 或 FB 直播網址"
               />
               <button type="button" class="btn-solid" id="btnApplyEmbed">套用</button>
               <button type="button" class="btn-ghost hidden" id="btnClearEmbed">清除</button>
             </div>
-            <label class="check-option" title="切換無法內嵌的外部平台時，自動在同一個外開小視窗切換頁面">
+            <label class="check-option">
               <input type="checkbox" id="chkSyncPopup" />
-              <span>同步小視窗轉台（適用 FB / Hami / LINE）</span>
+              <span>外部直播自動同步小視窗</span>
             </label>
           </div>
         </details>
@@ -112,7 +135,10 @@
       <div class="remote-panel">
         <div class="remote-header">
           <div class="remote-title-row">
-            <h2>頻道遙控器</h2>
+            <h2>
+              <img class="capy-icon" src="assets/strolltimes-capy.png" alt="" aria-hidden="true" />
+              <span>頻道遙控器</span>
+            </h2>
             <span class="live-counter" id="remoteStats">0 場演出中</span>
           </div>
 
@@ -121,7 +147,7 @@
             <input
               type="search"
               id="searchInput"
-              placeholder="搜尋歌手、縣市或活動..."
+              placeholder="搜尋歌手或縣市..."
               autocomplete="off"
             />
             <button type="button" class="search-clear hidden" id="btnClearSearch" aria-label="清除搜尋">✕</button>
@@ -143,14 +169,14 @@
             </button>
           </div>
 
-          <!-- 單列橫向滑動區域篩選 -->
+          <!-- 單列橫向滑動區域篩選（對齊漫步時光區域色彩） -->
           <div class="region-row">
             <button type="button" class="region-btn active" data-region="全部">全部</button>
-            <button type="button" class="region-btn" data-region="北部">北部</button>
-            <button type="button" class="region-btn" data-region="中部">中部</button>
-            <button type="button" class="region-btn" data-region="南部">南部</button>
-            <button type="button" class="region-btn" data-region="東部">東部</button>
-            <button type="button" class="region-btn" data-region="離島">離島</button>
+            <button type="button" class="region-btn region-north" data-region="北部">北部</button>
+            <button type="button" class="region-btn region-central" data-region="中部">中部</button>
+            <button type="button" class="region-btn region-south" data-region="南部">南部</button>
+            <button type="button" class="region-btn region-east" data-region="東部">東部</button>
+            <button type="button" class="region-btn region-islands" data-region="離島">離島</button>
           </div>
         </div>
 
@@ -162,13 +188,92 @@
     </aside>
   </main>
 
+  <!-- 漫步時光：2027 跨年與元旦活動延伸閱讀專區 -->
+  <section class="stroll-showcase" aria-label="漫步時光跨年與元旦專題">
+    <div class="stroll-showcase-inner">
+      <h2 class="line-title">漫步時光・延伸閱讀</h2>
+
+      <div class="feature-banner-grid">
+        <a
+          class="feature-banner-card"
+          href="https://strolltimes.com/events/festival/new-years-eve-2027/"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <div class="feature-banner-media">
+            <img src="assets/new-years-eve-2027.jpg" alt="2027 全台跨年活動整理" loading="lazy" />
+          </div>
+          <div class="feature-banner-body">
+            <h3 class="feature-banner-title">2027 全台跨年活動整理</h3>
+          </div>
+        </a>
+
+        <a
+          class="feature-banner-card"
+          href="https://strolltimes.com/events/festival/new-year-flag-raising-2027/"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <div class="feature-banner-media">
+            <img src="assets/new-year-flag-raising-2027.jpg" alt="2027 全台元旦升旗典禮" loading="lazy" />
+          </div>
+          <div class="feature-banner-body">
+            <h3 class="feature-banner-title">2027 全台元旦升旗典禮</h3>
+          </div>
+        </a>
+
+        <a
+          class="feature-banner-card"
+          href="https://strolltimes.com/"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <div class="feature-banner-media">
+            <img src="assets/strolltimes.jpg" alt="漫步時光 strolltimes.com" loading="lazy" />
+          </div>
+          <div class="feature-banner-body">
+            <h3 class="feature-banner-title">漫步時光 strolltimes.com</h3>
+          </div>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 漫步時光 精簡頁尾 -->
+  <footer class="stroll-footer">
+    <div class="stroll-footer-inner">
+      <nav class="stroll-footer-nav" aria-label="頁尾連結">
+        <a href="https://strolltimes.com/" target="_blank" rel="noopener noreferrer">漫步時光首頁</a>
+        <a href="https://strolltimes.com/events/festival/new-years-eve-2027/" target="_blank" rel="noopener noreferrer">2027 跨年活動整理</a>
+        <a href="https://strolltimes.com/events/festival/new-year-flag-raising-2027/" target="_blank" rel="noopener noreferrer">2027 元旦升旗典禮</a>
+        <a href="wall.html">YT 電視牆</a>
+      </nav>
+
+      <div class="stroll-footer-brand">
+        <a href="https://strolltimes.com/" target="_blank" rel="noopener noreferrer" class="stroll-footer-capy-link" title="漫步時光 strolltimes.com">
+          <img class="stroll-footer-capy" src="assets/strolltimes-capy.png" alt="漫步時光" />
+        </a>
+        <h2 class="stroll-footer-title">漫步時光</h2>
+        <p class="stroll-footer-disclaimer">
+          免責聲明：本頁跨年活動資訊與直播連結係整理自各縣市主辦單位公開資訊。部分場次官方僅公布演出順序而未標明確切登台時間，標註「推估」之時段係依活動總時間估算，僅供參考；實際演出卡司、順序與直播安排請以各主辦單位及現場公告為準。
+        </p>
+        <p class="stroll-footer-copy">
+          © 2026 <a href="https://strolltimes.com/" target="_blank" rel="noopener noreferrer">strolltimes.com</a>
+        </p>
+      </div>
+    </div>
+  </footer>
+
   <!-- 全部時間表彈出視窗 -->
   <div class="modal-backdrop hidden" id="timetableModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
     <div class="modal-sheet">
       <div class="modal-header">
         <div>
-          <h2 id="modalTitle">2027 全台跨年完整時間表</h2>
-          <p class="modal-sub">點擊任一節目可直接轉台</p>
+          <h2 id="modalTitle">
+            <img class="capy-icon" src="assets/strolltimes-capy.png" alt="" aria-hidden="true" />
+            <span>2027 跨年時間表</span>
+          </h2>
+          <p class="modal-sub">點擊任一節目即可轉台・標註「推估」係依官方演出順序估算，實際時間請以現場公告為準</p>
         </div>
         <button type="button" class="modal-close" id="btnCloseTimetable" aria-label="關閉視窗">✕</button>
       </div>
@@ -183,7 +288,7 @@
           <input
             type="search"
             id="ttSearchInput"
-            placeholder="篩選歌手、縣市或煙火..."
+            placeholder="搜尋歌手或縣市..."
             autocomplete="off"
           />
           <label class="check-option">

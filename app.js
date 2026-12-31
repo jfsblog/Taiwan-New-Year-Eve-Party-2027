@@ -302,6 +302,17 @@
     return '其他';
   }
 
+  function getRegionClass(region) {
+    const map = {
+      北部: 'city-north',
+      中部: 'city-central',
+      南部: 'city-south',
+      東部: 'city-east',
+      離島: 'city-islands',
+    };
+    return map[region] || 'city-default';
+  }
+
   function extractField(event, labelMatch) {
     return (event.extraFields || []).find((f) => f.label === labelMatch) || null;
   }
@@ -652,17 +663,18 @@
     const stream = getActiveStreamInfo(ev, state.primarySourceIdx);
 
     // 1. 活動標題列＋上下切換
+    const cityCls = getRegionClass(ev.region);
     dom.stageHeader.innerHTML = `
       <div class="stage-title-block">
         <div class="stage-title-wrap">
-          <span class="city-tag">${escapeHtml(ev.city)}</span>
+          <span class="city-tag ${cityCls}">${escapeHtml(ev.city)}</span>
           <h2 class="stage-title">${escapeHtml(ev.title)}</h2>
         </div>
         <span class="stage-time-meta">${escapeHtml(ev.time)} · ${escapeHtml(ev.shortLocation)}</span>
       </div>
       <div class="zap-group">
-        <button type="button" class="btn-zap" data-zap="-1" title="上一場 (↑)">↑ 上一場</button>
-        <button type="button" class="btn-zap" data-zap="1" title="下一場 (↓)">↓ 下一場</button>
+        <button type="button" class="btn-zap" data-zap="-1" title="上一場 (↑)">上一場</button>
+        <button type="button" class="btn-zap" data-zap="1" title="下一場 (↓)">下一場</button>
       </div>
     `;
 
@@ -703,12 +715,12 @@
     // 3. 單列橫向滑動直播來源
     const customUrl = state.customEmbeds[ev.id] || '';
     const customResolved = customUrl ? resolveEmbedUrl(customUrl) : null;
-    let srcHtml = `<span class="sources-caption">來源</span>`;
+    let srcHtml = '';
 
     if (customResolved) {
       srcHtml += `
         <button type="button" class="src-btn ${stream.isCustom ? 'active' : ''}" data-src-idx="-1">
-          <span class="src-tag">EMBED</span>自訂直播
+          自訂直播
         </button>
       `;
     }
@@ -716,10 +728,12 @@
     if (ev.streamLinks.length) {
       ev.streamLinks.forEach((link, i) => {
         const active = !stream.isCustom && stream.activeIdx === i;
+        const label = link.label || '';
+        const hasPrefix = label.toUpperCase().startsWith(link.platform.tag);
         srcHtml += `
           <button type="button" class="src-btn ${active ? 'active' : ''}" data-src-idx="${i}">
-            <span class="src-tag">${link.platform.tag}</span>
-            ${escapeHtml(link.label)}
+            ${hasPrefix ? '' : `<span class="src-tag">${link.platform.tag}</span>`}
+            ${escapeHtml(label)}
           </button>
         `;
       });
@@ -749,27 +763,20 @@
       if (shouldWarnFileYoutube) {
         dom.playerViewport.innerHTML = `
           <div class="flat-console">
-            <div class="flat-console-top">
-              <span class="flat-console-source">${escapeHtml(stream.label)}</span>
-              <span>本機檔案模式（file://）提示</span>
-            </div>
             <div class="flat-console-body">
-              <div class="flat-console-kicker">YOUTUBE 安全限制（錯誤 153）</div>
-              <h3 class="flat-console-title">請透過「開啟跨年遙控器.bat」開啟本頁</h3>
+              <div class="flat-console-kicker">${escapeHtml(stream.label)}</div>
+              <h3 class="flat-console-title">請透過本機伺服器開啟以內嵌 YouTube</h3>
               <p class="flat-console-next">
-                直接雙擊 index.html（file://）會被 YouTube 阻擋內嵌播放；改用資料夾內的「開啟跨年遙控器.bat」以 http://localhost:2027 開啟即可正常內嵌。
+                以 file:// 直接開啟會被 YouTube 限制內嵌，也可直接前往 YouTube 觀看。
               </p>
               <div class="flat-console-actions">
-                <a class="btn-launch-gold" href="${escapeHtml(stream.url)}" target="_blank" rel="noopener noreferrer">
-                  前往 YouTube 觀看 ↗
+                <a class="btn-launch-main" href="${escapeHtml(stream.url)}" target="_blank" rel="noopener noreferrer">
+                  前往 YouTube 觀看
                 </a>
                 <button type="button" class="btn-launch-outline" data-force-embed="1">
                   仍嘗試內嵌
                 </button>
               </div>
-            </div>
-            <div class="flat-console-foot">
-              部署到網站（https://）或透過 localhost 開啟時會自動內嵌播放，不會顯示此畫面。
             </div>
           </div>
         `;
@@ -788,11 +795,6 @@
         const hasStream = ev.streamLinks.length > 0;
         dom.playerViewport.innerHTML = `
           <div class="flat-console">
-            <div class="flat-console-top">
-              <span class="flat-console-source">${escapeHtml(hasStream ? stream.label : '現場活動資訊')}</span>
-              <span>${ev.tvRadio ? escapeHtml(ev.tvRadio) : escapeHtml(ev.shortLocation)}</span>
-            </div>
-
             <div class="flat-console-body">
               <div class="flat-console-kicker">${escapeHtml(status.nowHeading)} · ${escapeHtml(status.nowTime)}</div>
               <h3 class="flat-console-title">${escapeHtml(status.nowName)}</h3>
@@ -804,8 +806,8 @@
                 officialUrl
                   ? `
                 <div class="flat-console-actions">
-                  <button type="button" class="btn-launch-gold" data-popup-url="${escapeHtml(officialUrl)}">
-                    開啟 ${escapeHtml(hasStream ? stream.label : '官網')} ↗
+                  <button type="button" class="btn-launch-main" data-popup-url="${escapeHtml(officialUrl)}">
+                    開啟 ${escapeHtml(hasStream ? stream.label : '官網')}
                   </button>
                   <a class="btn-launch-outline" href="${escapeHtml(officialUrl)}" target="_blank" rel="noopener noreferrer">
                     新分頁開啟
@@ -814,10 +816,6 @@
               `
                   : ''
               }
-            </div>
-
-            <div class="flat-console-foot">
-              ${hasStream ? '此平台連結不支援直接 iframe 內嵌，可開啟外部視窗或於「自訂直播連結」貼上 YT 網址。' : '本場無網路直播連結'}
             </div>
           </div>
         `;
@@ -836,7 +834,7 @@
     const castHtml = ev.castList.length
       ? `
         <div class="info-cell wide">
-          <div class="info-label">演出卡司（點擊搜尋）</div>
+          <div class="info-label">演出卡司</div>
           <div class="cast-list">
             ${ev.castList
               .map(
@@ -851,12 +849,17 @@
       `
       : '';
 
+    const hasEstimatedSlots = ev.slots.some((s) => s.isEstimated);
     const scheduleHtml = ev.slots.length
       ? `
         <h3 class="detail-section-title">
-          <span>本場演出時間表</span>
-          <small>共 ${ev.slots.length} 個時段</small>
+          <span>演出時間表</span>
         </h3>
+        ${
+          hasEstimatedSlots
+            ? '<p class="schedule-disclaimer">※ 本場官方僅公布演出順序，未標明詳細時間；標註「推估」之時段係依活動總時間估算，實際演出請以現場公告為準。</p>'
+            : ''
+        }
         <table class="schedule-table">
           <tbody>
             ${ev.slots
@@ -960,7 +963,8 @@
       const st = evaluateEventStatus(e, currentMin);
       return st.phase === 'live' || st.phase === 'firework';
     }).length;
-    dom.remoteStats.textContent = liveCount > 0 ? `${liveCount} 場演出中` : '尚未開演';
+    dom.remoteStats.textContent = liveCount > 0 ? `${liveCount} 場演出中` : '';
+    dom.remoteStats.classList.toggle('hidden', liveCount === 0);
 
     const list = getFilteredEvents(currentMin);
     if (!list.length) {
@@ -1016,7 +1020,7 @@
             <!-- 上方標題框 -->
             <div class="ch-title-box">
               <div class="ch-title-meta">
-                <span class="ch-city">${escapeHtml(ev.city)}</span>
+                <span class="ch-city ${getRegionClass(ev.region)}">${escapeHtml(ev.city)}</span>
                 ${hasEmbed ? '<span class="ch-yt-tag">YT</span>' : ''}
               </div>
               <div class="ch-title" title="${escapeHtml(ev.title)}">${escapeHtml(ev.title)}</div>
@@ -1116,7 +1120,6 @@
           <div class="tt-hour-group">
             <h3 class="tt-hour-heading">
               <span>${label}</span>
-              <small>${items.length} 個節目</small>
             </h3>
             <table class="tt-table">
               <tbody>
@@ -1127,13 +1130,13 @@
                       <tr class="${isCurrent ? 'is-current' : ''}" data-tt-jump="${it.ev.id}">
                         <td class="tt-col-time">${escapeHtml(it.timeText)}</td>
                         <td class="tt-col-event">
-                          <span class="tt-city-inline">${escapeHtml(it.ev.city)}</span>${escapeHtml(it.ev.title)}
+                          <span class="tt-city-inline ${getRegionClass(it.ev.region)}">${escapeHtml(it.ev.city)}</span>${escapeHtml(it.ev.title)}
                         </td>
                         <td class="tt-col-act">
                           ${escapeHtml(it.actText)}
                           ${it.isEstimated ? '<span class="est-note">推估</span>' : ''}
                         </td>
-                        <td class="tt-col-action">${isCurrent ? '演出中' : '轉台 →'}</td>
+                        <td class="tt-col-action">${isCurrent ? '演出中' : ''}</td>
                       </tr>
                     `;
                   })
@@ -1178,7 +1181,7 @@
                 <article class="tt-event-card">
                   <div class="tt-event-card-head">
                     <div>
-                      <span class="tt-city-inline">${escapeHtml(ev.city)}</span>
+                      <span class="tt-city-inline ${getRegionClass(ev.region)}">${escapeHtml(ev.city)}</span>
                       <span class="tt-event-card-title">${escapeHtml(ev.title)}</span>
                     </div>
                     <button type="button" class="tt-jump-btn" data-tt-jump="${ev.id}">轉台</button>

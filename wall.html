@@ -3,43 +3,70 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>2027 全台跨年 YT 電視牆（5×3）</title>
+  <title>2027 全台跨年 YT 電視牆（5×3）｜漫步時光 strolltimes.com</title>
+  <meta name="description" content="漫步時光 2027 全台跨年晚會 5×3 YouTube 直播電視牆，一頁同時監看全台各縣市跨年轉播並一鍵放大收聽。" />
+  <meta property="og:title" content="2027 全台跨年 YT 電視牆｜漫步時光" />
+  <meta property="og:image" content="assets/new-years-eve-2027.jpg" />
+  <link rel="icon" href="assets/favicon.ico" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&family=JetBrains+Mono:wght@500;600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="wall.css" />
 </head>
 <body>
-  <!-- 精簡單列頂部列（46px） -->
+  <!-- 漫步時光 灰黑精簡單列頂部列（48px） -->
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand">
-        <span class="brand-mark" aria-hidden="true">27</span>
+        <a
+          class="brand-home"
+          href="https://strolltimes.com/"
+          target="_blank"
+          rel="noopener noreferrer"
+          title="回到 漫步時光 strolltimes.com"
+        >
+          <img class="brand-logo" src="assets/LOGO.png" alt="漫步時光 strolltimes" />
+        </a>
+        <span class="brand-divider" aria-hidden="true"></span>
         <h1>YT 電視牆</h1>
-        <span class="brand-meta">5×3 一頁總覽・預設靜音</span>
       </div>
 
+      <nav class="topbar-nav" aria-label="漫步時光專題導覽">
+        <a
+          class="nav-ext-link"
+          href="https://strolltimes.com/events/festival/new-years-eve-2027/"
+          target="_blank"
+          rel="noopener noreferrer"
+        >跨年活動整理</a>
+        <a
+          class="nav-ext-link"
+          href="https://strolltimes.com/events/festival/new-year-flag-raising-2027/"
+          target="_blank"
+          rel="noopener noreferrer"
+        >元旦升旗典禮</a>
+      </nav>
+
       <div class="topbar-controls">
-        <span class="audio-status" id="audioStatus">目前全靜音</span>
+        <span class="audio-status hidden" id="audioStatus"></span>
         <button type="button" class="btn-outline mobile-cols-btn" id="btnMobileCols" title="切換手機欄數">2 欄</button>
         <button type="button" class="btn-outline" id="btnMuteAll">全部靜音</button>
-        <a class="btn-gold" href="index.html">← 遙控器</a>
+        <a class="btn-accent" href="index.html">遙控器</a>
       </div>
     </div>
 
     <!-- 手機／平板專用的區域篩選條（避免手機一次載入 14 台過重；桌機隱藏以維持完整 5×3） -->
     <div class="mobile-filter-bar" id="mobileFilterBar">
       <button type="button" class="m-region-btn active" data-region="全部">全部 (14)</button>
-      <button type="button" class="m-region-btn" data-region="北部">北部</button>
-      <button type="button" class="m-region-btn" data-region="中部">中部</button>
-      <button type="button" class="m-region-btn" data-region="南部">南部</button>
-      <button type="button" class="m-region-btn" data-region="東部">東部</button>
+      <button type="button" class="m-region-btn region-north" data-region="北部">北部</button>
+      <button type="button" class="m-region-btn region-central" data-region="中部">中部</button>
+      <button type="button" class="m-region-btn region-south" data-region="南部">南部</button>
+      <button type="button" class="m-region-btn region-east" data-region="東部">東部</button>
     </div>
   </header>
 
   <!-- file:// 警告條 -->
   <div class="file-banner hidden" id="fileBanner">
-    偵測到以本機檔案（<code>file://</code>）開啟，YouTube 會顯示錯誤 153。請雙擊 <strong>開啟跨年遙控器.bat</strong> 改用 <code>http://localhost:2027/wall.html</code> 開啟。
+    請透過本機伺服器（<code>http://localhost:2027/wall.html</code>）開啟，以避免 YouTube 內嵌限制。
   </div>
 
   <!-- 放大觀看時的半透明暗幕（點擊可縮小） -->
@@ -51,6 +78,36 @@
       <!-- 14 台 YT 直播 + 第 15 格跨年倒數／自訂第 15 台 -->
     </div>
   </main>
+
+  <!-- 中小螢幕捲動頁尾（桌機維持 100vh 一頁 5×3，隱藏此區，由第 15 格與頂部列提供導回） -->
+  <footer class="wall-mobile-footer" aria-label="漫步時光延伸閱讀">
+    <div class="wall-mobile-banners">
+      <a
+        class="wall-banner-mini"
+        href="https://strolltimes.com/events/festival/new-years-eve-2027/"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        <img src="assets/new-years-eve-2027.jpg" alt="2027 全台跨年活動整理" loading="lazy" />
+        <span>2027 全台跨年活動整理</span>
+      </a>
+      <a
+        class="wall-banner-mini"
+        href="https://strolltimes.com/events/festival/new-year-flag-raising-2027/"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        <img src="assets/new-year-flag-raising-2027.jpg" alt="2027 全台元旦升旗典禮" loading="lazy" />
+        <span>2027 全台元旦升旗典禮</span>
+      </a>
+    </div>
+    <p class="wall-mobile-disclaimer">
+      免責聲明：部分場次官方僅公布演出順序而未標明詳細時間，畫面所示「約」時段係依順序推估，實際演出與轉播請以各主辦單位現場公告為準。
+    </p>
+    <p class="wall-mobile-copy">
+      <a href="https://strolltimes.com/" target="_blank" rel="noopener noreferrer">漫步時光 strolltimes.com</a>
+    </p>
+  </footer>
 
   <script src="data.js"></script>
   <script src="wall.js"></script>

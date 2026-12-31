@@ -229,6 +229,17 @@
     return '其他';
   }
 
+  function getRegionClass(region) {
+    const map = {
+      北部: 'city-north',
+      中部: 'city-central',
+      南部: 'city-south',
+      東部: 'city-east',
+      離島: 'city-islands',
+    };
+    return map[region] || 'city-default';
+  }
+
   const baseChannels = (window.nye2027Events || [])
     .map((ev, idx) => {
       const liveField = (ev.extraFields || []).find((f) => f.label === '網路直播');
@@ -363,10 +374,12 @@
     if (nextUnmuted) {
       const ch = getActiveChannels().find((c) => c.id === nextUnmuted);
       dom.audioStatus.innerHTML = ch
-        ? `收聽中：<strong>${escapeHtml(ch.city)}・${escapeHtml(ch.title)}</strong>`
-        : '目前全靜音';
+        ? `<strong>${escapeHtml(ch.city)}・${escapeHtml(ch.title)}</strong>`
+        : '';
+      dom.audioStatus.classList.toggle('hidden', !ch);
     } else {
-      dom.audioStatus.textContent = '目前全靜音';
+      dom.audioStatus.textContent = '';
+      dom.audioStatus.classList.add('hidden');
     }
   }
 
@@ -424,7 +437,7 @@
         <div class="tile-bar">
           <div class="tile-row-top">
             <div class="tile-id-wrap">
-              <span class="tile-city">${escapeHtml(ch.city)}</span>
+              <span class="tile-city ${getRegionClass(ch.region)}">${escapeHtml(ch.city)}</span>
               <h2 class="tile-title" title="${escapeHtml(ch.title)}">${escapeHtml(ch.title)}</h2>
             </div>
             <div class="tile-actions">
@@ -448,10 +461,10 @@
 
           <!-- 放大後顯示的補充資訊與上下場切換 -->
           <div class="zoom-extra">
-            <span data-role="next">即將演出：${escapeHtml(status.nextText)}</span>
+            <span data-role="next">下一位：${escapeHtml(status.nextText)}</span>
             <div class="zoom-nav">
-              <button type="button" class="tile-btn" data-zoom-step="-1">← 上一場</button>
-              <button type="button" class="tile-btn" data-zoom-step="1">下一場 →</button>
+              <button type="button" class="tile-btn" data-zoom-step="-1">上一場</button>
+              <button type="button" class="tile-btn" data-zoom-step="1">下一場</button>
             </div>
           </div>
         </div>
@@ -462,17 +475,18 @@
   function buildSlot15ClockMarkup() {
     return `
       <aside class="tile-slot15" id="slot15Clock">
-        <div class="slot15-top">
-          <span>2027 跨年電視牆</span>
-          <span>14 場直播</span>
-        </div>
         <div class="slot15-center">
-          <div class="slot15-clock-label" id="slot15Label">距離 2027 跨年倒數</div>
+          <div class="slot15-clock-label" id="slot15Label">2027 跨年倒數</div>
           <div class="slot15-countdown" id="slot15Countdown">--:--:--</div>
-          <div class="slot15-now" id="slot15Now">現在時間 --:--:--</div>
         </div>
+        <div class="slot15-links">
+          <a class="slot15-link" href="https://strolltimes.com/events/festival/new-years-eve-2027/" target="_blank" rel="noopener noreferrer">跨年整理</a>
+          <a class="slot15-link" href="https://strolltimes.com/events/festival/new-year-flag-raising-2027/" target="_blank" rel="noopener noreferrer">元旦升旗</a>
+          <a class="slot15-link" href="https://strolltimes.com/" target="_blank" rel="noopener noreferrer">漫步時光</a>
+        </div>
+        <p class="slot15-disclaimer">※ 部分場次僅有演出順序，標示「約」為推估時間，請以現場公告為準</p>
         <div class="slot15-form">
-          <input type="text" id="slot15Input" placeholder="新增自訂 YT 直播網址..." />
+          <input type="text" id="slot15Input" placeholder="貼上自訂 YT 網址..." />
           <button type="button" id="btnAddSlot15">加入</button>
         </div>
       </aside>
@@ -513,7 +527,7 @@
         artistEl.title = st.nowArtist;
       }
       if (timeEl) timeEl.textContent = st.nowTime;
-      if (nextEl) nextEl.textContent = `即將演出：${st.nextText}`;
+      if (nextEl) nextEl.textContent = `下一位：${st.nextText}`;
     });
   }
 
@@ -536,7 +550,7 @@
       const h = Math.floor(s / 3600);
       const m = Math.floor((s % 3600) / 60);
       const sec = s % 60;
-      if (lblEl) lblEl.textContent = '距離 2027 跨年倒數';
+      if (lblEl) lblEl.textContent = '2027 跨年倒數';
       cdEl.textContent = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(sec).padStart(2, '0')}`;
     } else {
       if (lblEl) lblEl.textContent = '2027';
