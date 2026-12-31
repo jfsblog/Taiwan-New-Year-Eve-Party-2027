@@ -92,6 +92,7 @@
           text,
           startMin: s,
           endMin: e,
+          hasExplicitEnd: true,
           isOtherDay: false,
           isEstimated: false,
           isFirework: isFireworkText(text),
@@ -108,6 +109,7 @@
           text,
           startMin: s,
           endMin: null,
+          hasExplicitEnd: false,
           isOtherDay: false,
           isEstimated: false,
           isFirework: isFireworkText(text),
@@ -120,6 +122,7 @@
         text: cleaned,
         startMin: null,
         endMin: null,
+        hasExplicitEnd: false,
         isOtherDay: false,
         isEstimated: true,
         isFirework: isFireworkText(cleaned),
@@ -159,16 +162,25 @@
       const prevSlot = segStart > 0 ? nyeSlots[segStart - 1] : null;
       const nextSlot = segEnd < nyeSlots.length ? nyeSlots[segEnd] : null;
 
-      let anchorStart = prevSlot
-        ? prevSlot.endMin ?? prevSlot.startMin
-        : windowRange.startMin;
       let anchorEnd = nextSlot ? nextSlot.startMin : windowRange.endMin;
+      let anchorStart;
 
-      if (prevSlot && prevSlot.startMin != null && !prevSlot.isEstimated && nextSlot) {
-        if (/^\d{1,2}:\d{2}\s*[~～]\s+/.test(prevSlot.raw.trim())) {
-          prevSlot.endMin = prevSlot.startMin + 15;
-          anchorStart = prevSlot.endMin;
+      if (prevSlot && prevSlot.startMin != null && !prevSlot.hasExplicitEnd) {
+        if (anchorEnd <= prevSlot.startMin) {
+          anchorEnd = prevSlot.startMin + (count + 1) * 20;
         }
+        if (prevSlot.isFirework) {
+          const fwDur = Math.min(6, Math.max(3, Math.floor((anchorEnd - prevSlot.startMin) / (count + 1))));
+          prevSlot.endMin = prevSlot.startMin + fwDur;
+        } else {
+          const totalStep = (anchorEnd - prevSlot.startMin) / (count + 1);
+          prevSlot.endMin = Math.round(prevSlot.startMin + totalStep);
+        }
+        anchorStart = prevSlot.endMin;
+      } else {
+        anchorStart = prevSlot
+          ? prevSlot.endMin ?? prevSlot.startMin
+          : windowRange.startMin;
       }
 
       if (anchorEnd <= anchorStart) {

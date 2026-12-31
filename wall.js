@@ -57,15 +57,15 @@
         let e = clockToNyeMin(rangeM[3], rangeM[4]);
         if (e <= s) e += 1440;
         const text = rangeM[5].trim() || cleaned;
-        return { index: idx, raw: line, text, startMin: s, endMin: e, isOtherDay: false, isEstimated: false, isFirework: isFireworkText(text) };
+        return { index: idx, raw: line, text, startMin: s, endMin: e, hasExplicitEnd: true, isOtherDay: false, isEstimated: false, isFirework: isFireworkText(text) };
       }
       const singleM = cleaned.match(/^(\d{1,2}):(\d{2})\s*[~～]?\s+(.*)$/);
       if (singleM) {
         const s = clockToNyeMin(singleM[1], singleM[2]);
         const text = singleM[3].trim() || cleaned;
-        return { index: idx, raw: line, text, startMin: s, endMin: null, isOtherDay: false, isEstimated: false, isFirework: isFireworkText(text) };
+        return { index: idx, raw: line, text, startMin: s, endMin: null, hasExplicitEnd: false, isOtherDay: false, isEstimated: false, isFirework: isFireworkText(text) };
       }
-      return { index: idx, raw: line, text: cleaned, startMin: null, endMin: null, isOtherDay: false, isEstimated: true, isFirework: isFireworkText(cleaned) };
+      return { index: idx, raw: line, text: cleaned, startMin: null, endMin: null, hasExplicitEnd: false, isOtherDay: false, isEstimated: true, isFirework: isFireworkText(cleaned) };
     });
 
     const nyeSlots = parsed.filter((s) => !s.isOtherDay);
@@ -95,11 +95,20 @@
       const count = segEnd - segStart;
       const prevSlot = segStart > 0 ? nyeSlots[segStart - 1] : null;
       const nextSlot = segEnd < nyeSlots.length ? nyeSlots[segEnd] : null;
-      let anchorStart = prevSlot ? prevSlot.endMin ?? prevSlot.startMin : windowRange.startMin;
       let anchorEnd = nextSlot ? nextSlot.startMin : windowRange.endMin;
-      if (prevSlot && prevSlot.startMin != null && !prevSlot.isEstimated && nextSlot && /^\d{1,2}:\d{2}\s*[~～]\s+/.test(prevSlot.raw.trim())) {
-        prevSlot.endMin = prevSlot.startMin + 15;
+      let anchorStart;
+      if (prevSlot && prevSlot.startMin != null && !prevSlot.hasExplicitEnd) {
+        if (anchorEnd <= prevSlot.startMin) anchorEnd = prevSlot.startMin + (count + 1) * 20;
+        if (prevSlot.isFirework) {
+          const fwDur = Math.min(6, Math.max(3, Math.floor((anchorEnd - prevSlot.startMin) / (count + 1))));
+          prevSlot.endMin = prevSlot.startMin + fwDur;
+        } else {
+          const totalStep = (anchorEnd - prevSlot.startMin) / (count + 1);
+          prevSlot.endMin = Math.round(prevSlot.startMin + totalStep);
+        }
         anchorStart = prevSlot.endMin;
+      } else {
+        anchorStart = prevSlot ? prevSlot.endMin ?? prevSlot.startMin : windowRange.startMin;
       }
       if (anchorEnd <= anchorStart) anchorEnd = anchorStart + count * 20;
       const step = (anchorEnd - anchorStart) / count;
